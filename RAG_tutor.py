@@ -17,10 +17,12 @@ import pymupdf4llm
 import ollama
 import gradio as gr
 
-load_dotenv(override=True)
 
 # You'll need a .env file in the same directory and postgres installed on your system
 # You can insert any type of pdf in this folder and the LLM will take them as a base of knowledge
+
+
+load_dotenv(override=True)
 
 DB = {
     "host": os.getenv("PGHOST", "localhost"),
@@ -369,17 +371,24 @@ def _text_of(content) -> str:
     return ""
 
 
-def history_to_messages(history: list[dict]) -> list[dict]:
-    messages = []
+def history_to_messages(history: list) -> list[dict]:
+    turns = []
     for turn in history:
-        role = turn.get("role")
-        text = _text_of(turn.get("content"))
+        if isinstance(turn, dict):
+            turns.append((turn.get("role"), turn.get("content")))
+        elif isinstance(turn, (list, tuple)) and len(turn) == 2:
+            turns.append(("user", turn[0]))
+            turns.append(("assistant", turn[1]))
+
+    messages = []
+    for role, content in turns:
+        text = _text_of(content)
         if role in ("user", "assistant") and text:
             messages.append({"role": role, "content": text.split(SOURCES_MARKER)[0]})
     return messages
 
 
-def rewrite_query(message: str, history: list[dict]) -> str:
+def rewrite_query(message: str, history: list) -> str:
     turns = history_to_messages(history)[-REWRITE_HISTORY_TURNS:]
     if not turns:
         return message
@@ -411,7 +420,7 @@ def rewrite_query(message: str, history: list[dict]) -> str:
         return message
 
 
-def rag_chat(message: str, history: list[dict], top_k: int, sim_threshold: float):
+def rag_chat(message: str, history: list, top_k: int, sim_threshold: float):
     yield "_Searching..._"
     search_query = rewrite_query(message, history)
 
@@ -484,6 +493,7 @@ def build_ui():
 
         gr.ChatInterface(
             fn=rag_chat,
+            type="messages",
             additional_inputs=[top_k, sim_threshold],
             examples=[
                 ["What is a Lewis structure and how do I draw one?", 4, DEFAULT_SIM_THRESHOLD],
