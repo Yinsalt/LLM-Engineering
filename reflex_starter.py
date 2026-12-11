@@ -37,7 +37,7 @@ class State(rx.State):
             response = await llm.chat.completions.create(model=MODEL, messages=msgs)
             answer = response.choices[0].message.content
         except Exception as e:
-            answer = f"Fehler: {e}"
+            answer = f"Error: {e}"
 
         self.history.append({"role": "assistant", "content": answer})
         self.processing = False
