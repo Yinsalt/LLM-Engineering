@@ -1,4 +1,4 @@
-# LLM-Engineering
+# LLM-Engineering - PART 4 of the tutorial series
 
 Small, self-contained scripts for getting started with LLM engineering: chatting with local and commercial models, building chat UIs, tool-calling agents and a RAG system. All scripts use the OpenAI-compatible API, so the same code runs against [Ollama](https://ollama.com) (local) and hosted providers.
 
